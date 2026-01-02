@@ -4,7 +4,14 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 require('dotenv').config();
 const path = require('path'); 
-const fs = require('fs');  // Add this
+const fs = require('fs');
+
+// ✅ FIX: Get __dirname correctly - ONLY ONCE!
+// Use this if you're running from project root:
+const __dirname = path.resolve();
+
+// OR if running from backend folder, use:
+// const __dirname = path.dirname(__filename);
 
 const formRoutes = require('./routes/forms');
 const responseRoutes = require('./routes/responses');
@@ -13,9 +20,6 @@ const app = express();
 
 // ✅ FIX: Add fallback port
 const PORT = process.env.PORT || 5000;
-
-// ✅ FIX: Get __dirname correctly
-const __dirname = path.resolve();
 
 // ✅ FIX: Better CORS configuration
 app.use(cors({
@@ -66,7 +70,7 @@ app.get('/api/debug', (req, res) => {
       server: 'running',
       buildExists: exists,
       buildPath: buildPath,
-      files: files.slice(0, 10), // Show first 10 files
+      files: files.slice(0, 10),
       environment: process.env.NODE_ENV || 'development'
     });
   } catch (err) {
@@ -75,6 +79,7 @@ app.get('/api/debug', (req, res) => {
 });
 
 // ✅ FIX: Update path to 'build' not 'dist'
+// Use correct path based on your structure
 app.use(express.static(path.join(__dirname, 'frontend/build')));
 
 // React app fallback
