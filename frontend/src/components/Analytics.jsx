@@ -20,7 +20,13 @@ import {
 import { HiOutlineCursorClick } from 'react-icons/hi';
 import './Analytics.css';
 
-const API_URL = 'https://form-builder-0jjh.onrender.com/api';
+const API_URL = window.location.origin.includes('localhost') 
+  ? 'http://localhost:5000/api' 
+  : '/api'; // Use relative path when deployed
+
+// Add logging to debug:
+console.log('Frontend API URL:', API_URL);
+console.log('Window location:', window.location.origin); 
 
 const COLORS = [
   '#6366F1', '#8B5CF6', '#EC4899', '#10B981', '#F59E0B',

@@ -26,7 +26,13 @@ import { MdOutlineEmojiObjects, MdOutlineSecurity, MdOutlineVerified } from 'rea
 import { HiOutlineSparkles, HiOutlineLightningBolt } from 'react-icons/hi';
 import './FormPreview.css';
 
-const API_URL = 'https://form-builder-0jjh.onrender.com/api';
+const API_URL = window.location.origin.includes('localhost') 
+  ? 'http://localhost:5000/api' 
+  : '/api'; // Use relative path when deployed
+
+// Add logging to debug:
+console.log('Frontend API URL:', API_URL);
+console.log('Window location:', window.location.origin); 
 
 const FormPreview = () => {
   const { formId, linkId } = useParams();

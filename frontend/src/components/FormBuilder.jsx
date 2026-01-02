@@ -28,8 +28,13 @@ import {
   HiOutlineTemplate
 } from 'react-icons/hi';
 import './FormBuilder.css';
+const API_URL = window.location.origin.includes('localhost') 
+  ? 'http://localhost:5000/api' 
+  : '/api'; // Use relative path when deployed
 
-const API_URL = 'https://form-builder-0jjh.onrender.com/api';
+// Add logging to debug:
+console.log('Frontend API URL:', API_URL);
+console.log('Window location:', window.location.origin); 
 
 // Field types with modern icons and colors
 const FIELD_TYPES = [
