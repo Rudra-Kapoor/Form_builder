@@ -4,38 +4,26 @@ const cors = require('cors');
 const bodyParser = require('body-parser');
 require('dotenv').config();
 const path = require('path'); 
+const fs = require('fs');  // Add this
 
 const formRoutes = require('./routes/forms');
 const responseRoutes = require('./routes/responses');
 
 const app = express();
 
-// ✅ FIX 1: Add fallback port
+// ✅ FIX: Add fallback port
 const PORT = process.env.PORT || 5000;
 
-// ✅ FIX 2: Correct variable name
+// ✅ FIX: Get __dirname correctly
 const __dirname = path.resolve();
 
-// ✅ FIX 3: Better CORS configuration
-const allowedOrigins = [
-  'https://form-builder-0jjh.onrender.com',
-  'http://localhost:3000',
-  'http://localhost:5173', // Vite dev server
-  'http://localhost:5000'
-];
-
+// ✅ FIX: Better CORS configuration
 app.use(cors({
-  origin: function (origin, callback) {
-    // Allow requests with no origin (like mobile apps or curl requests)
-    if (!origin) return callback(null, true);
-    
-    if (allowedOrigins.includes(origin)) {
-      return callback(null, true);
-    } else {
-      console.log('CORS blocked origin:', origin);
-      return callback(new Error('Not allowed by CORS'));
-    }
-  },
+  origin: [
+    'https://form-builder-0jjh.onrender.com',
+    'http://localhost:3000',
+    'http://localhost:5173'
+  ],
   credentials: true
 }));
 
@@ -50,7 +38,7 @@ mongoose.connect(process.env.MONGODB_URI, {
 .then(() => console.log('✅ MongoDB Connected'))
 .catch(err => {
   console.error('❌ MongoDB Connection Error:', err);
-  process.exit(1); // Exit if DB connection fails
+  process.exit(1);
 });
 
 // Routes
@@ -62,15 +50,13 @@ app.get('/api/health', (req, res) => {
   res.json({ 
     status: 'OK', 
     timestamp: new Date(),
-    service: 'Form Builder API',
-    version: '1.0.0'
+    service: 'Form Builder API'
   });
 });
 
-// Debug endpoint to check build files
+// Debug endpoint
 app.get('/api/debug', (req, res) => {
-  const fs = require('fs');
-  const buildPath = path.join(__dirname, 'frontend/dist');
+  const buildPath = path.join(__dirname, 'frontend/build');
   
   try {
     const exists = fs.existsSync(buildPath);
@@ -80,66 +66,34 @@ app.get('/api/debug', (req, res) => {
       server: 'running',
       buildExists: exists,
       buildPath: buildPath,
-      files: files,
-      env: {
-        NODE_ENV: process.env.NODE_ENV,
-        PORT: PORT,
-        hasMongoURI: !!process.env.MONGODB_URI
-      }
+      files: files.slice(0, 10), // Show first 10 files
+      environment: process.env.NODE_ENV || 'development'
     });
   } catch (err) {
     res.status(500).json({ error: err.message });
   }
 });
 
-// ✅ FIX 4: Serve static files
-app.use(express.static(path.join(__dirname, "frontend/dist")));
+// ✅ FIX: Update path to 'build' not 'dist'
+app.use(express.static(path.join(__dirname, 'frontend/build')));
 
-// ✅ FIX 5: React app fallback with proper error handling
-app.get('*', (req, res, next) => {
-  // Don't serve React for API routes
+// React app fallback
+app.get('*', (req, res) => {
+  // Skip API routes
   if (req.path.startsWith('/api/')) {
-    return next(); // Let API routes handle 404
+    return res.status(404).json({ error: 'API endpoint not found' });
   }
   
-  res.sendFile(path.join(__dirname, "frontend", "dist", "index.html"), (err) => {
+  res.sendFile(path.join(__dirname, 'frontend/build', 'index.html'), (err) => {
     if (err) {
-      console.error('❌ Error serving React app:', err.message);
-      
-      // If React app not built, show helpful message
-      if (err.code === 'ENOENT') {
-        return res.status(404).send(`
-          <h1>React App Not Found</h1>
-          <p>Please build the frontend first:</p>
-          <pre>cd frontend && npm run build</pre>
-          <p>Expected path: ${path.join(__dirname, "frontend", "dist", "index.html")}</p>
-        `);
-      }
-      
+      console.error('Error serving React app:', err.message);
       res.status(500).send('Error loading application');
     }
   });
 });
 
-// 404 handler for API routes
-app.use('/api/*', (req, res) => {
-  res.status(404).json({ error: 'API endpoint not found' });
-});
-
-// Error handling middleware
-app.use((err, req, res, next) => {
-  console.error('❌ Server Error:', err.stack);
-  res.status(500).json({ 
-    error: 'Internal server error',
-    message: process.env.NODE_ENV === 'development' ? err.message : undefined
-  });
-});
-
-// ✅ FIX 6: Bind to 0.0.0.0 for Render
+// ✅ FIX: Bind to 0.0.0.0
 app.listen(PORT, '0.0.0.0', () => {
   console.log(`🚀 Server running on port ${PORT}`);
-  console.log(`✅ Backend API: https://form-builder-0jjh.onrender.com/api`);
-  console.log(`✅ Frontend: https://form-builder-0jjh.onrender.com`);
-  console.log(`🌍 Health check: https://form-builder-0jjh.onrender.com/api/health`);
-  console.log(`🔧 Debug info: https://form-builder-0jjh.onrender.com/api/debug`);
+  console.log(`✅ Backend: https://form-builder-0jjh.onrender.com`);
 });
