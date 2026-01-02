@@ -25,7 +25,7 @@ import { MdOutlineAnalytics } from 'react-icons/md';
 import QRCode from 'qrcode.react';
 import './Dashboard.css';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://form-builder-0jjh.onrender.com/api';
 
 const Dashboard = () => {
   const [forms, setForms] = useState([]);

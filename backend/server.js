@@ -15,7 +15,7 @@ const _dirname = path.resolve();
 
 // Middleware
 app.use(cors({
-  origin: process.env.FRONTEND_URL || 'http://localhost:3000',
+  origin: 'https://form-builder-0jjh.onrender.com' || 'http://localhost:3000',
   credentials: true
 }));
 app.use(bodyParser.json({ limit: '50mb' }));

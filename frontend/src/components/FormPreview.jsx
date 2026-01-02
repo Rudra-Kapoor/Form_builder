@@ -26,7 +26,7 @@ import { MdOutlineEmojiObjects, MdOutlineSecurity, MdOutlineVerified } from 'rea
 import { HiOutlineSparkles, HiOutlineLightningBolt } from 'react-icons/hi';
 import './FormPreview.css';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://form-builder-0jjh.onrender.com/api';
 
 const FormPreview = () => {
   const { formId, linkId } = useParams();

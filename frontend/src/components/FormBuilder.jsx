@@ -29,7 +29,7 @@ import {
 } from 'react-icons/hi';
 import './FormBuilder.css';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://form-builder-0jjh.onrender.com/api';
 
 // Field types with modern icons and colors
 const FIELD_TYPES = [
