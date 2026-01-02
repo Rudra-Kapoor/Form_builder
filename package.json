@@ -2,6 +2,7 @@
   "name": "form-builder-backend",
   "version": "1.0.0",
   "main": "backend/server.js",
+  "type":"commonjs",
   "scripts": {
    
     "dev": "nodemon backend/server.js",
